@@ -20,5 +20,9 @@
     "check": "npm run check:deployment && npm run check:compatibility && npm run check:notices && npm run build && npm test",
     "test:compat:tencentdb": "node scripts/compatibility/test-tencentdb.mjs",
     "audit:production": "npm audit --omit=dev"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/sdk": "1.32.2"
   }
 }

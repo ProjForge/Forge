@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Updated: 2026-11-20
+Updated: 2026-12-02
 Status: real local review-agent pilot implemented; production coordinator inactive
 
 ## Objective
@@ -59,6 +59,10 @@ physical WAL/PITR are separate recovery layers.
 ## Current Work
 
 NOW:
+- Core and Semantic use MCP TypeScript SDK 2.4.0 in the isolated candidate.
+  Native Windows PostgreSQL acceptance exercises SDK 1.32.2 and 2.4.0
+  over stdio with the limited runtime role.
+  [Compatibility evidence](acceptance/mcp/2026-12-02-sdk-2.4.0.md)
 - Two offline Windows Sandbox destinations verified partial-restore rejection
   and recovery of the same encrypted generation under a new custody identity.
   Both databases and three reports and receipts matched. Remote restoration
