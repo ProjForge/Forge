@@ -1,5 +1,4 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
+import { McpServer, type CallToolResult } from '@modelcontextprotocol/server'
 import { EmbeddingProviderError } from 'forge-embedding-worker'
 import { ForgeGatewayError } from 'forge-persistence-gateway'
 import { z } from 'zod'

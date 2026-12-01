@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import { serveStdio, StdioServerTransport } from '@modelcontextprotocol/server/stdio'
 import { OpenAiCompatibleEmbeddingProvider } from 'forge-embedding-worker'
 import { ForgePersistenceGateway } from 'forge-persistence-gateway'
 import { resolve } from 'node:path'
@@ -11,8 +11,16 @@ import { createForgeSemanticBridgeServer } from './server.js'
 
 export async function runForgeSemanticBridgeStdio(config: SemanticBridgeConfig): Promise<void> {
   const gateway = ForgePersistenceGateway.connect({ connectionString: config.databaseUrl, maxConnections: 5, statementTimeoutMs: 15_000 })
-  let server: ReturnType<typeof createForgeSemanticBridgeServer> | undefined
-  const close = async (): Promise<void> => { await server?.close().catch(() => undefined); await gateway.close().catch(() => undefined) }
+  let stdio: ReturnType<typeof serveStdio> | undefined
+  let closing: Promise<void> | undefined
+  const close = (): Promise<void> => closing ??= (async () => {
+    process.off('SIGINT', onSignal)
+    process.off('SIGTERM', onSignal)
+    await stdio?.close().catch(() => undefined)
+    await gateway.close().catch(() => undefined)
+  })()
+  const onSignal = (): void => { void close().finally(() => process.exit(0)) }
+
   try {
     await gateway.assertReady()
     const provider = new OpenAiCompatibleEmbeddingProvider({
@@ -22,16 +30,26 @@ export async function runForgeSemanticBridgeStdio(config: SemanticBridgeConfig):
     const reranker = config.reranker
       ? new OpenAiCompatibleSemanticReranker(config.reranker)
       : undefined
-    server = createForgeSemanticBridgeServer(new ForgeSemanticBridge({
+    const bridge = new ForgeSemanticBridge({
       gateway,
       provider,
       profile: config.profile,
       ...(reranker ? { reranker } : {}),
-    }))
-    process.once('SIGINT', () => { void close().finally(() => process.exit(0)) })
-    process.once('SIGTERM', () => { void close().finally(() => process.exit(0)) })
-    process.stdin.once('end', () => { void close() })
-    await server.connect(new StdioServerTransport())
+    })
+    if (process.stdin.readableEnded || process.stdin.destroyed) {
+      await close()
+      return
+    }
+    process.once('SIGINT', onSignal)
+    process.once('SIGTERM', onSignal)
+    const transport = new StdioServerTransport()
+    stdio = serveStdio(() => createForgeSemanticBridgeServer(bridge), { transport })
+    const closeSession = transport.onclose
+    // Negotiation can discard a server instance while keeping the transport open.
+    transport.onclose = () => {
+      closeSession?.()
+      void close()
+    }
     console.error('FORGE Semantic Bridge 0.1.4 ready on stdio')
   } catch (error) { await close(); throw error }
 }

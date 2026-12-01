@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import { serveStdio, StdioServerTransport } from '@modelcontextprotocol/server/stdio'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { ForgeGatewayError, ForgePersistenceGateway } from 'forge-persistence-gateway'
@@ -18,35 +18,35 @@ export async function runForgeStdioServer(connectionString: string): Promise<voi
     maxConnections: 10,
     statementTimeoutMs: 15_000,
   })
-  let server: ReturnType<typeof createForgeMcpServer> | undefined
-  let closing = false
-
-  const shutdown = async (): Promise<void> => {
-    if (closing) return
-    closing = true
-    await server?.close().catch(() => undefined)
+  let stdio: ReturnType<typeof serveStdio> | undefined
+  let closing: Promise<void> | undefined
+  const close = (): Promise<void> => closing ??= (async () => {
+    process.off('SIGINT', onSignal)
+    process.off('SIGTERM', onSignal)
+    await stdio?.close().catch(() => undefined)
     await gateway.close().catch(() => undefined)
-  }
+  })()
+  const onSignal = (): void => { void close().finally(() => process.exit(0)) }
 
   try {
     await gateway.assertReady()
-    server = createForgeMcpServer({ gateway })
+    if (process.stdin.readableEnded || process.stdin.destroyed) {
+      await close()
+      return
+    }
+    process.once('SIGINT', onSignal)
+    process.once('SIGTERM', onSignal)
     const transport = new StdioServerTransport()
-
-    process.once('SIGINT', () => {
-      void shutdown().finally(() => process.exit(0))
-    })
-    process.once('SIGTERM', () => {
-      void shutdown().finally(() => process.exit(0))
-    })
-    process.stdin.once('end', () => {
-      void shutdown()
-    })
-
-    await server.connect(transport)
+    stdio = serveStdio(() => createForgeMcpServer({ gateway }), { transport })
+    const closeSession = transport.onclose
+    // Negotiation can discard a server instance while keeping the transport open.
+    transport.onclose = () => {
+      closeSession?.()
+      void close()
+    }
     console.error('FORGE MCP Server 0.1 ready on stdio')
   } catch (error) {
-    await shutdown()
+    await close()
     throw error
   }
 }

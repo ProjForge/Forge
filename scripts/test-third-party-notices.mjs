@@ -8,7 +8,8 @@ test('Workbench third-party notices are deterministic and production-only', asyn
 
   assert.equal(first, second)
   assert.match(first, /FORGE Workbench — Third-Party Notices/)
-  assert.match(first, /@modelcontextprotocol\/sdk /)
+  assert.match(first, /@modelcontextprotocol\/server /)
+  assert.doesNotMatch(first, /@modelcontextprotocol\/sdk /)
   assert.match(first, /\npg /)
   assert.doesNotMatch(first, /\ntypescript /)
   assert.doesNotMatch(first, /\nesbuild /)

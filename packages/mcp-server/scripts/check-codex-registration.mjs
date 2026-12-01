@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
-import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { Client } from '@modelcontextprotocol/client'
 import {
   getDefaultEnvironment,
   StdioClientTransport,
-} from '@modelcontextprotocol/sdk/client/stdio.js'
+} from '@modelcontextprotocol/client/stdio'
 
 const packageRoot = resolve(import.meta.dirname, '..')
 const launcher = resolve(packageRoot, 'dist/codex.js')
