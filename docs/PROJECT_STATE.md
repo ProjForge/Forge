@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Updated: 2026-12-02
+Updated: 2026-12-03
 Status: real local review-agent pilot implemented; production coordinator inactive
 
 ## Objective
@@ -35,6 +35,11 @@ physical WAL/PITR are separate recovery layers.
 
 - Workbench uses the FORGE palette in light/dark themes; Auto follows the OS.
   Only the browser theme preference is persisted; project storage is unchanged.
+- Inicio, Proyectos and Tareas use paginated PostgreSQL discovery and local
+  detail links. Semantic retrieval is available in project memory.
+- The Windows x64 tester ZIP includes a per-user WinForms setup with a shared
+  PowerShell engine. Updating preserves configuration and the DPAPI credential.
+  Connection changes validate PostgreSQL before storing the new credential.
 - Workbench applies only the latest catalog/search/continuation response; changing
   project clears prior content, counts and agent choices before loading.
 - Preserve independent Windows/Linux databases and the existing vector profile.
@@ -59,10 +64,15 @@ physical WAL/PITR are separate recovery layers.
 ## Current Work
 
 NOW:
-- Core and Semantic use MCP TypeScript SDK 2.4.0 in the isolated candidate.
+- Core and Semantic use MCP TypeScript SDK 2.4.0.
   Native Windows PostgreSQL acceptance exercises SDK 1.32.2 and 2.4.0
   over stdio with the limited runtime role.
   [Compatibility evidence](acceptance/mcp/2026-12-02-sdk-2.4.0.md)
+- The previous unsigned RC 6 ZIP passed a standard-user Windows Sandbox run
+  with Windows PowerShell 5.1 and `es-ES`. Diagnostics exported without
+  loading the archive module, excluded seeded secrets and preserved fixture
+  configuration, DPAPI bytes and PostgreSQL data.
+  [Corrected ZIP evidence](acceptance/windows/2026-11-26-rc6-diagnostics-fix/README.md)
 - Two offline Windows Sandbox destinations verified partial-restore rejection
   and recovery of the same encrypted generation under a new custody identity.
   Both databases and three reports and receipts matched. Remote restoration
