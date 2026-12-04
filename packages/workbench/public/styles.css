@@ -20,7 +20,7 @@
 }
 * { box-sizing: border-box; }
 html { background: var(--bg); scrollbar-color: var(--line-strong) transparent; }
-body { margin: 0; min-width: 320px; min-height: 100vh; padding: clamp(12px,2.6vw,40px); color: var(--text); background: var(--bg); }
+body { margin: 0; min-height: 100vh; padding: clamp(12px,2.6vw,40px); color: var(--text); background: var(--bg); }
 button,input,textarea,select { font: inherit; }
 button { touch-action: manipulation; }
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 3px; }
